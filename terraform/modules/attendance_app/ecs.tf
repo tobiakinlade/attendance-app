@@ -53,8 +53,7 @@ resource "aws_ecs_cluster" "main" {
 
 # CloudWatch Log Group
 resource "aws_cloudwatch_log_group" "ecs" {
-  name              = "/ecs/${var.project_name}-${var.environment}"
-  retention_in_days = 7
+  name = "/ecs/${var.project_name}-${var.environment}"
 
   tags = {
     Name = "${var.project_name}-${var.environment}-logs"
@@ -84,6 +83,23 @@ resource "aws_iam_role" "ecs_task_execution" {
 resource "aws_iam_role_policy_attachment" "ecs_task_execution" {
   role       = aws_iam_role.ecs_task_execution.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+}
+
+resource "aws_iam_role_policy" "ecs_task_execution_secrets" {
+  name = "${var.project_name}-${var.environment}-ecs-secrets"
+  role = aws_iam_role.ecs_task_execution.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+      ]
+      Resource = aws_db_instance.main.master_user_secret[0].secret_arn
+    }]
+  })
 }
 
 # ECS Task Role (for application permissions)
@@ -128,12 +144,31 @@ resource "aws_ecs_task_definition" "main" {
 
     environment = [
       {
-        name  = "DB_LINK"
-        value = "postgresql://${var.db_username}:${var.db_password}@${aws_db_instance.main.endpoint}/${var.db_name}"
+        name  = "DB_HOST"
+        value = split(":", aws_db_instance.main.endpoint)[0]
+      },
+      {
+        name  = "DB_PORT"
+        value = tostring(aws_db_instance.main.port)
+      },
+      {
+        name  = "DB_NAME"
+        value = var.db_name
       },
       {
         name  = "ENVIRONMENT"
         value = var.environment
+      }
+    ]
+
+    secrets = [
+      {
+        name      = "DB_USERNAME"
+        valueFrom = "${aws_db_instance.main.master_user_secret[0].secret_arn}:username::"
+      },
+      {
+        name      = "DB_PASSWORD"
+        valueFrom = "${aws_db_instance.main.master_user_secret[0].secret_arn}:password::"
       }
     ]
 

@@ -46,12 +46,6 @@ variable "db_username" {
   sensitive   = true
 }
 
-variable "db_password" {
-  description = "Database master password"
-  type        = string
-  sensitive   = true
-}
-
 variable "ecs_task_cpu" {
   description = "Fargate task CPU units"
   type        = string

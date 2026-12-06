@@ -1,0 +1,8 @@
+directory:
+  - terraform/environments/staging
+  - terraform/environments/prod
+  - terraform/modules/attendance_app
+  - terraform/bootstrap
+compact: true
+quiet: true
+soft-fail: false

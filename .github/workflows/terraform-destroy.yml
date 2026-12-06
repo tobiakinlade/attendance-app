@@ -3,58 +3,98 @@ name: Terraform Destroy
 on:
   workflow_dispatch:
     inputs:
-      confirmation:
-        description: 'Type "destroy" to confirm deletion of all resources'
+      environment:
+        description: Environment to destroy
         required: true
-        default: ''
+        type: choice
+        options:
+          - staging
+          - prod
+      confirmation:
+        description: 'Type the environment name again to confirm destruction'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: eu-west-2
+  TF_VERSION: 1.14.4
 
 jobs:
-  destroy:
-    name: Destroy Infrastructure
+  validate-confirmation:
+    name: Validate destruction request
     runs-on: ubuntu-latest
-    
-    if: github.event.inputs.confirmation == 'destroy'
-    
-    permissions:
-      id-token: write
-      contents: read
-    
-    defaults:
-      run:
-        working-directory: terraform  # <-- ADD THIS LINE
-    
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Require exact environment confirmation
+        run: |
+          if [ "${{ inputs.confirmation }}" != "${{ inputs.environment }}" ]; then
+            echo "Confirmation must exactly match ${{ inputs.environment }}."
+            exit 1
+          fi
 
-      - name: Configure AWS credentials
+  destroy-staging:
+    name: Destroy staging
+    needs: validate-confirmation
+    if: inputs.environment == 'staging'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure staging OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::180048382895:role/GitHubActionsECSRole
-          aws-region: eu-west-2
+          role-to-assume: ${{ vars.AWS_ROLE_ARN_STAGING }}
+          aws-region: ${{ env.AWS_REGION }}
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: 1.6.0
+          terraform_version: ${{ env.TF_VERSION }}
 
-      - name: Terraform Init
-        run: |
-          terraform init \
-            -backend-config="bucket=attendance-app-s3-backend" \
-            -backend-config="key=attendance-app/terraform.tfstate" \
-            -backend-config="region=eu-west-2"
+      - name: Initialize staging state
+        working-directory: terraform/environments/staging
+        run: terraform init -input=false
 
-      - name: Terraform Destroy
-        run: |
-          terraform destroy -auto-approve \
-            -var="environment=dev" \
-            -var="project_name=attendance-app" \
-            -var="db_username=${{ secrets.DB_USERNAME }}" \
-            -var="db_password=${{ secrets.DB_PASSWORD }}"
+      - name: Plan staging destruction
+        working-directory: terraform/environments/staging
+        run: terraform plan -destroy -input=false -no-color -out=destroy.tfplan
 
-      - name: Destroy Complete
-        run: |
-          echo "### 🗑️ Infrastructure Destroyed Successfully!" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "All AWS resources have been removed." >> $GITHUB_STEP_SUMMARY
+      - name: Destroy staging
+        working-directory: terraform/environments/staging
+        run: terraform apply -input=false -auto-approve destroy.tfplan
+
+  destroy-prod:
+    name: Destroy production
+    needs: validate-confirmation
+    if: inputs.environment == 'prod'
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure production OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN_PROD }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Initialize production state
+        working-directory: terraform/environments/prod
+        run: terraform init -input=false
+
+      - name: Plan production destruction
+        working-directory: terraform/environments/prod
+        run: terraform plan -destroy -input=false -no-color -out=destroy.tfplan
+
+      - name: Destroy production
+        working-directory: terraform/environments/prod
+        run: terraform apply -input=false -auto-approve destroy.tfplan
