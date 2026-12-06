@@ -16,7 +16,8 @@
         "ecr:DescribeRepositories",
         "ecr:DeleteRepository",
         "ecr:ListTagsForResource",
-        "ecr:TagResource"
+        "ecr:TagResource",
+        "ecr:PutLifecyclePolicy"
       ],
       "Resource": "*"
     },
@@ -157,7 +158,8 @@
         "logs:DeleteLogGroup",
         "logs:PutRetentionPolicy",
         "logs:TagLogGroup",
-        "logs:ListTagsLogGroup"
+        "logs:ListTagsLogGroup",
+        "logs:ListTagsForResource"
       ],
       "Resource": "*"
     },
