@@ -59,6 +59,7 @@
         "ec2:DeleteNatGateway",
         "ec2:AllocateAddress",
         "ec2:DescribeAddresses",
+        "ec2:DescribeAddressesAttribute",
         "ec2:ReleaseAddress",
         "ec2:CreateRouteTable",
         "ec2:DescribeRouteTables",
@@ -79,7 +80,8 @@
         "ec2:DescribeTags",
         "ec2:DescribeNetworkInterfaces",
         "ec2:DescribeAvailabilityZones",
-        "ec2:DescribeVpcAttribute"
+        "ec2:DescribeVpcAttribute",
+        "ec2:DescribeSecurityGroupRules"
       ],
       "Resource": "*"
     },
@@ -142,7 +144,8 @@
         "elasticloadbalancing:ModifyListener",
         "elasticloadbalancing:AddTags",
         "elasticloadbalancing:RemoveTags",
-        "elasticloadbalancing:DescribeTags"
+        "elasticloadbalancing:DescribeTags",
+        "elasticloadbalancing:DescribeListenerAttributes"
       ],
       "Resource": "*"
     },
@@ -227,7 +230,8 @@
         "kms:ListResourceTags",
         "kms:TagResource",
         "kms:UntagResource",
-        "kms:ScheduleKeyDeletion"
+        "kms:ScheduleKeyDeletion",
+        "kms:EnableKeyRotation"
       ],
       "Resource": "*"
     },
