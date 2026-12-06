@@ -55,7 +55,7 @@ variable "domain_name" {
 
 variable "route53_zone_name" {
   type    = string
-  default = "tech-with-tobi.com"
+  default = ""
 }
 
 variable "create_route53_record" {

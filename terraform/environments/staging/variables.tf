@@ -50,17 +50,17 @@ variable "health_check_path" {
 
 variable "domain_name" {
   type    = string
-  default = "staging.tech-with-tobi.com"
+  default = ""
 }
 
 variable "route53_zone_name" {
   type    = string
-  default = "tech-with-tobi.com"
+  default = ""
 }
 
 variable "create_route53_record" {
   type    = bool
-  default = true
+  default = false
 }
 
 variable "alert_email" {
