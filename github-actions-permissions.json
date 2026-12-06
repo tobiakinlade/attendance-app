@@ -232,7 +232,13 @@
         "kms:UntagResource",
         "kms:ScheduleKeyDeletion",
         "kms:EnableKeyRotation",
-        "kms:GetKeyRotationStatus"
+        "kms:GetKeyRotationStatus",
+        "kms:CreateGrant",
+        "kms:RetireGrant",
+        "kms:RevokeGrant",
+        "kms:Encrypt",
+        "kms:Decrypt",
+        "kms:GenerateDataKey"
       ],
       "Resource": "*"
     },
@@ -259,7 +265,21 @@
         "sns:Unsubscribe",
         "sns:ListSubscriptionsByTopic",
         "sns:TagResource",
-        "sns:ListTagsForResource"
+        "sns:ListTagsForResource",
+        "sns:GetSubscriptionAttributes"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricAlarm",
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:DeleteAlarms",
+        "cloudwatch:SetAlarmState",
+        "cloudwatch:ListTagsForResource",
+        "cloudwatch:TagResource",
+        "cloudwatch:UntagResource"
       ],
       "Resource": "*"
     }

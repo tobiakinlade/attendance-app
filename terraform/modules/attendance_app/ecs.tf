@@ -248,6 +248,26 @@ resource "aws_kms_key" "app" {
         }
         Action   = "kms:*"
         Resource = "*"
+      },
+      {
+        Sid    = "AllowAWSServiceUse"
+        Effect = "Allow"
+        Principal = {
+          Service = [
+            "logs.${var.aws_region}.amazonaws.com",
+            "rds.amazonaws.com",
+            "ecr.amazonaws.com"
+          ]
+        }
+        Action = [
+          "kms:Encrypt",
+          "kms:Decrypt",
+          "kms:ReEncrypt*",
+          "kms:GenerateDataKey*",
+          "kms:DescribeKey",
+          "kms:CreateGrant"
+        ]
+        Resource = "*"
       }
     ]
   })
