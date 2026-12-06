@@ -231,7 +231,8 @@
         "kms:TagResource",
         "kms:UntagResource",
         "kms:ScheduleKeyDeletion",
-        "kms:EnableKeyRotation"
+        "kms:EnableKeyRotation",
+        "kms:GetKeyRotationStatus"
       ],
       "Resource": "*"
     },
