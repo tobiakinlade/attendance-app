@@ -112,19 +112,15 @@ jobs:
         with:
           terraform_version: ${{ env.TF_VERSION }}
 
-      - name: Download staging plan
-        uses: actions/download-artifact@v4
-        with:
-          name: staging-tfplan
-          path: terraform/environments/staging
-
       - name: Init staging
         working-directory: terraform/environments/staging
         run: terraform init -input=false
 
       - name: Apply staging
         working-directory: terraform/environments/staging
-        run: terraform apply -input=false -auto-approve tfplan
+        run: |
+          terraform plan -input=false -no-color -out=tfplan-fresh
+          terraform apply -input=false -auto-approve tfplan-fresh
 
   prod-plan:
     name: Plan production
