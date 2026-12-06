@@ -17,7 +17,8 @@
         "ecr:DeleteRepository",
         "ecr:ListTagsForResource",
         "ecr:TagResource",
-        "ecr:PutLifecyclePolicy"
+        "ecr:PutLifecyclePolicy",
+        "ecr:GetLifecyclePolicy"
       ],
       "Resource": "*"
     },
@@ -281,7 +282,10 @@
         "cloudwatch:SetAlarmState",
         "cloudwatch:ListTagsForResource",
         "cloudwatch:TagResource",
-        "cloudwatch:UntagResource"
+        "cloudwatch:UntagResource",
+        "cloudwatch:PutDashboard",
+        "cloudwatch:GetDashboard",
+        "cloudwatch:DeleteDashboards"
       ],
       "Resource": "*"
     }
