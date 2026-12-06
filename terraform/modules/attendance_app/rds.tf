@@ -19,6 +19,7 @@ resource "aws_db_instance" "main" {
   max_allocated_storage = 100
   storage_type          = "gp3"
   storage_encrypted     = true
+  kms_key_id            = aws_kms_key.app.arn
 
   db_name  = var.db_name
   username = var.db_username
@@ -55,6 +56,7 @@ resource "aws_db_instance" "main" {
   auto_minor_version_upgrade          = true
   copy_tags_to_snapshot               = true
   performance_insights_enabled        = true
+  performance_insights_kms_key_id     = aws_kms_key.app.arn
 }
 
 resource "aws_iam_role" "rds_monitoring" {
@@ -94,5 +96,10 @@ resource "aws_db_parameter_group" "postgres" {
   parameter {
     name  = "log_statement"
     value = "all"
+  }
+
+  parameter {
+    name  = "rds.force_ssl"
+    value = "1"
   }
 }
