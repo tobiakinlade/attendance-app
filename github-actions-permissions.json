@@ -18,7 +18,8 @@
         "ecr:ListTagsForResource",
         "ecr:TagResource",
         "ecr:PutLifecyclePolicy",
-        "ecr:GetLifecyclePolicy"
+        "ecr:GetLifecyclePolicy",
+        "ecr:DeleteLifecyclePolicy"
       ],
       "Resource": "*"
     },
