@@ -188,7 +188,8 @@ resource "aws_cloudwatch_metric_alarm" "rds_high_connections" {
 # ============================================
 
 resource "aws_sns_topic" "alerts" {
-  name = "${var.project_name}-${var.environment}-alerts"
+  name              = "${var.project_name}-${var.environment}-alerts"
+  kms_master_key_id = aws_kms_key.app.id
   tags = {
     Name        = "${var.project_name}-${var.environment}-alerts"
     Environment = var.environment

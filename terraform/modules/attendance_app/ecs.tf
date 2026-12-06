@@ -1,7 +1,7 @@
 # ECR Repository
 resource "aws_ecr_repository" "main" {
   name                 = "${var.project_name}-${var.environment}"
-  image_tag_mutability = "MUTABLE"
+  image_tag_mutability = "IMMUTABLE"
   force_delete         = true
 
   image_scanning_configuration {
@@ -9,7 +9,8 @@ resource "aws_ecr_repository" "main" {
   }
 
   encryption_configuration {
-    encryption_type = "AES256"
+    encryption_type = "KMS"
+    kms_key         = aws_kms_key.app.arn
   }
 
   tags = {
@@ -53,7 +54,8 @@ resource "aws_ecs_cluster" "main" {
 
 # CloudWatch Log Group
 resource "aws_cloudwatch_log_group" "ecs" {
-  name = "/ecs/${var.project_name}-${var.environment}"
+  name       = "/ecs/${var.project_name}-${var.environment}"
+  kms_key_id = aws_kms_key.app.arn
 
   tags = {
     Name = "${var.project_name}-${var.environment}-logs"
@@ -226,4 +228,19 @@ resource "aws_ecs_service" "main" {
   tags = {
     Name = "${var.project_name}-${var.environment}-service"
   }
+}
+
+resource "aws_kms_key" "app" {
+  description             = "KMS key for ${var.project_name}-${var.environment} observability and containers"
+  deletion_window_in_days = 7
+  enable_key_rotation     = true
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-kms"
+  }
+}
+
+resource "aws_kms_alias" "app" {
+  name          = "alias/${var.project_name}-${var.environment}"
+  target_key_id = aws_kms_key.app.key_id
 }

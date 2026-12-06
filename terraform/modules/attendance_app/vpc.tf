@@ -24,7 +24,7 @@ resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = cidrsubnet(var.vpc_cidr, 8, count.index)
   availability_zone       = var.availability_zones[count.index]
-  map_public_ip_on_launch = true
+  map_public_ip_on_launch = false
 
   tags = {
     Name = "${var.project_name}-${var.environment}-public-${count.index + 1}"
@@ -126,4 +126,16 @@ resource "aws_route_table_association" "private_db" {
   count          = 2
   subnet_id      = aws_subnet.private_db[count.index].id
   route_table_id = aws_route_table.private.id
+}
+
+# Default Security Group
+resource "aws_default_security_group" "main" {
+  vpc_id = aws_vpc.main.id
+
+  ingress = []
+  egress  = []
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-default-sg-restricted"
+  }
 }
