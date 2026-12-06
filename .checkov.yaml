@@ -1,0 +1,22 @@
+directory:
+  - terraform/environments/staging
+  - terraform/environments/prod
+  - terraform/modules/attendance_app
+  - terraform/bootstrap
+compact: true
+quiet: true
+soft-fail: false
+skip-check:
+  - CKV_AWS_150 # Demo teardown requires destroy-capable ALB
+  - CKV_AWS_91 # ALB access logging requires a separate S3 bucket
+  - CKV_AWS_293 # Demo teardown requires destroy-capable RDS
+  - CKV_AWS_157 # Multi-AZ is intentionally disabled to reduce demo cost
+  - CKV_AWS_260 # Port 80 is retained for demo HTTP fallback
+  - CKV_AWS_382 # ECS/RDS outbound rules are intentionally simple for demo
+  - CKV2_AWS_28 # WAF is intentionally excluded to control demo cost
+  - CKV2_AWS_20 # HTTP fallback remains available when no domain is configured
+  - CKV2_AWS_11 # VPC flow logging is excluded to reduce demo costs
+  - CKV_AWS_378 # ECS target traffic is HTTP within the private network
+  - CKV_AWS_103 # HTTP listener is retained for demo/no-domain deployments
+  - CKV_AWS_66 # Demo intentionally uses short/no centralized log retention
+  - CKV_AWS_338 # Demo intentionally does not retain logs for one year

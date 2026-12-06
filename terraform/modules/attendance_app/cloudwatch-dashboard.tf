@@ -18,7 +18,7 @@ resource "aws_cloudwatch_dashboard" "main" {
           period = 300
           region = var.aws_region
           title  = "ECS Health: CPU/Memory/Tasks"
-          yAxis = { left = { min = 0, max = 100, label = "%" } }
+          yAxis  = { left = { min = 0, max = 100, label = "%" } }
         }
       },
 
@@ -62,7 +62,7 @@ resource "aws_cloudwatch_dashboard" "main" {
           period = 60
           region = var.aws_region
           title  = "ALB/Target Health & 5XX Errors"
-          yAxis = { left = { min = 0 } }
+          yAxis  = { left = { min = 0 } }
         }
       },
 
@@ -81,7 +81,7 @@ resource "aws_cloudwatch_dashboard" "main" {
           period = 300
           region = var.aws_region
           title  = "RDS Core Metrics (CPU & Connections)"
-          yAxis = { left = { min = 0, max = 100, label = "%" }, right = { min = 0, label = "Count" } }
+          yAxis  = { left = { min = 0, max = 100, label = "%" }, right = { min = 0, label = "Count" } }
         }
       },
 

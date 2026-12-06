@@ -11,6 +11,7 @@ resource "aws_lb" "main" {
 
   enable_deletion_protection = false
   enable_http2               = true
+  drop_invalid_header_fields = true
 
   tags = {
     Name        = "${var.project_name}-${var.environment}-alb"
@@ -36,9 +37,9 @@ resource "aws_lb_target_group" "main" {
     protocol            = "HTTP"
     healthy_threshold   = 2
     unhealthy_threshold = 3
-    timeout             = 10  # ✅ Increased from 5 to 10 seconds
+    timeout             = 10 # ✅ Increased from 5 to 10 seconds
     interval            = 30
-    matcher             = "200,302"  # ✅ Good - accepts redirects
+    matcher             = "200,302" # ✅ Good - accepts redirects
   }
 
   deregistration_delay = 30
