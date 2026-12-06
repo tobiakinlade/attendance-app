@@ -15,7 +15,7 @@ def database_url():
 
     if all((username, password, host, database)):
         return (
-            f"postgresql://{quote_plus(username)}:{quote_plus(password)}"
+            f"postgresql+psycopg2://{quote_plus(username)}:{quote_plus(password)}"
             f"@{host}:{port}/{quote_plus(database)}?sslmode=require"
         )
 
