@@ -33,7 +33,8 @@
         "ecs:DescribeClusters",
         "ecs:CreateService",
         "ecs:DeleteService",
-        "ecs:DeregisterTaskDefinition"
+        "ecs:DeregisterTaskDefinition",
+        "ecs:TagResource"
       ],
       "Resource": "*"
     },
@@ -77,7 +78,8 @@
         "ec2:DeleteTags",
         "ec2:DescribeTags",
         "ec2:DescribeNetworkInterfaces",
-        "ec2:DescribeAvailabilityZones"
+        "ec2:DescribeAvailabilityZones",
+        "ec2:DescribeVpcAttribute"
       ],
       "Resource": "*"
     },
@@ -96,7 +98,8 @@
         "rds:CreateDBParameterGroup",
         "rds:DescribeDBParameterGroups",
         "rds:DeleteDBParameterGroup",
-        "rds:ModifyDBParameterGroup"
+        "rds:ModifyDBParameterGroup",
+        "rds:DescribeDBParameters"
       ],
       "Resource": "*"
     },
@@ -121,28 +124,28 @@
       "Resource": "*"
     },
     {
-  "Effect": "Allow",
-  "Action": [
-    "elasticloadbalancing:CreateLoadBalancer",
-    "elasticloadbalancing:DescribeLoadBalancers",
-    "elasticloadbalancing:DescribeLoadBalancerAttributes",
-    "elasticloadbalancing:ModifyLoadBalancerAttributes",
-    "elasticloadbalancing:DeleteLoadBalancer",
-    "elasticloadbalancing:CreateTargetGroup",
-    "elasticloadbalancing:DescribeTargetGroups",
-    "elasticloadbalancing:DescribeTargetGroupAttributes",
-    "elasticloadbalancing:ModifyTargetGroupAttributes",
-    "elasticloadbalancing:DeleteTargetGroup",
-    "elasticloadbalancing:CreateListener",
-    "elasticloadbalancing:DescribeListeners",
-    "elasticloadbalancing:DeleteListener",
-    "elasticloadbalancing:ModifyListener",
-    "elasticloadbalancing:AddTags",
-    "elasticloadbalancing:RemoveTags",
-    "elasticloadbalancing:DescribeTags"
-  ],
-  "Resource": "*"
-},
+      "Effect": "Allow",
+      "Action": [
+        "elasticloadbalancing:CreateLoadBalancer",
+        "elasticloadbalancing:DescribeLoadBalancers",
+        "elasticloadbalancing:DescribeLoadBalancerAttributes",
+        "elasticloadbalancing:ModifyLoadBalancerAttributes",
+        "elasticloadbalancing:DeleteLoadBalancer",
+        "elasticloadbalancing:CreateTargetGroup",
+        "elasticloadbalancing:DescribeTargetGroups",
+        "elasticloadbalancing:DescribeTargetGroupAttributes",
+        "elasticloadbalancing:ModifyTargetGroupAttributes",
+        "elasticloadbalancing:DeleteTargetGroup",
+        "elasticloadbalancing:CreateListener",
+        "elasticloadbalancing:DescribeListeners",
+        "elasticloadbalancing:DeleteListener",
+        "elasticloadbalancing:ModifyListener",
+        "elasticloadbalancing:AddTags",
+        "elasticloadbalancing:RemoveTags",
+        "elasticloadbalancing:DescribeTags"
+      ],
+      "Resource": "*"
+    },
     {
       "Effect": "Allow",
       "Action": [
@@ -191,13 +194,10 @@
       "Resource": ["arn:aws:s3:::*", "arn:aws:s3:::*/*"]
     },
     {
-  "Effect": "Allow",
-  "Action": [
-    "ses:SendEmail",
-    "ses:SendRawEmail"
-  ],
-  "Resource": "*"
-},
+      "Effect": "Allow",
+      "Action": ["ses:SendEmail", "ses:SendRawEmail"],
+      "Resource": "*"
+    },
     {
       "Effect": "Allow",
       "Action": [
@@ -212,6 +212,51 @@
         "dynamodb:ListTagsOfResource"
       ],
       "Resource": "arn:aws:dynamodb:*:*:table/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "kms:CreateKey",
+        "kms:DescribeKey",
+        "kms:GetKeyPolicy",
+        "kms:PutKeyPolicy",
+        "kms:CreateAlias",
+        "kms:DeleteAlias",
+        "kms:ListAliases",
+        "kms:ListKeys",
+        "kms:ListResourceTags",
+        "kms:TagResource",
+        "kms:UntagResource",
+        "kms:ScheduleKeyDeletion"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "secretsmanager:CreateSecret",
+        "secretsmanager:DescribeSecret",
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:UpdateSecret",
+        "secretsmanager:DeleteSecret",
+        "secretsmanager:TagResource"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "sns:CreateTopic",
+        "sns:DeleteTopic",
+        "sns:GetTopicAttributes",
+        "sns:SetTopicAttributes",
+        "sns:Subscribe",
+        "sns:Unsubscribe",
+        "sns:ListSubscriptionsByTopic",
+        "sns:TagResource",
+        "sns:ListTagsForResource"
+      ],
+      "Resource": "*"
     }
   ]
 }
