@@ -63,6 +63,7 @@ jobs:
   staging-plan:
     name: Plan staging
     needs: security
+    if: github.event_name == 'pull_request' || github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' && inputs.environment == 'staging'
     runs-on: ubuntu-latest
     environment: staging
     steps:
@@ -94,7 +95,7 @@ jobs:
   staging-apply:
     name: Apply staging
     needs: staging-plan
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' && inputs.environment == 'staging'
     runs-on: ubuntu-latest
     environment: staging
     steps:
