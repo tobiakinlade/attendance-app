@@ -55,7 +55,8 @@ jobs:
       - name: Run tests
         env:
           DB_LINK: "sqlite:///:memory:"
-        run: pytest -q
+          PYTHONPATH: ${{ github.workspace }}
+        run: python -m pytest -q
 
       - name: Build Docker image
         run: docker build --tag attendance-app:${{ github.sha }} .
@@ -102,6 +103,27 @@ jobs:
           task-definition: task-def.json
           container-name: ${{ env.CONTAINER_NAME }}
           image: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+
+      - name: Wait for staging infrastructure
+        run: |
+          for attempt in $(seq 1 60); do
+            ECS_STATUS=$(aws ecs describe-services \
+              --cluster "$ECS_CLUSTER" \
+              --services "$ECS_SERVICE" \
+              --query 'services[0].status' \
+              --output text 2>/dev/null || true)
+
+            if [ "$ECS_STATUS" = "ACTIVE" ]; then
+              echo "Staging ECS infrastructure is ready"
+              exit 0
+            fi
+
+            echo "Waiting for staging Terraform infrastructure... ($attempt/60)"
+            sleep 10
+          done
+
+          echo "Staging ECS cluster or service was not found after Terraform was expected to run"
+          exit 1
 
       - name: Deploy ECS service
         uses: aws-actions/amazon-ecs-deploy-task-definition@v1
