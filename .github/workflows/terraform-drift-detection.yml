@@ -1,0 +1,75 @@
+name: Terraform Drift Detection
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  issues: write
+
+env:
+  AWS_REGION: eu-west-2
+  TF_VERSION: 1.14.4
+
+jobs:
+  staging-drift:
+    name: Detect staging drift
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure staging OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN_STAGING }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Initialize staging state
+        working-directory: terraform/environments/staging
+        run: terraform init -input=false
+
+      - name: Plan staging drift
+        id: plan
+        working-directory: terraform/environments/staging
+        run: |
+          set +e
+          terraform plan -input=false -detailed-exitcode -no-color -out=tfplan
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Report drift
+        if: steps.plan.outputs.exit_code == '2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Terraform drift detected - staging"
+          existing=$(gh issue list --repo "${{ github.repository }}" --state open --search "$title" --json number --jq '.[0].number')
+          body="Staging infrastructure differs from the committed Terraform configuration. Review the workflow run before applying changes."
+
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          else
+            gh issue create --title "$title" --body "$body ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" --label "drift-detection"
+          fi
+
+      - name: Fail when drift is detected
+        if: steps.plan.outputs.exit_code == '2'
+        run: |
+          echo "Terraform drift detected in staging"
+          exit 1
+
+      - name: Fail on Terraform plan error
+        if: steps.plan.outputs.exit_code == '1'
+        run: |
+          echo "Terraform plan failed"
+          exit 1

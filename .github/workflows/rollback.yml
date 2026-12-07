@@ -1,0 +1,76 @@
+name: ECS Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to roll back
+        required: true
+        type: choice
+        options:
+          - staging
+          - prod
+      task_revision:
+        description: ECS task definition revision number
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: eu-west-2
+
+jobs:
+  rollback-staging:
+    name: Roll back staging
+    if: inputs.environment == 'staging'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Configure staging OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN_STAGING }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Roll back ECS service
+        run: |
+          aws ecs update-service \
+            --cluster attendance-app-staging-cluster \
+            --service attendance-app-staging-service \
+            --task-definition "attendance-app-staging:${{ inputs.task_revision }}" \
+            --force-new-deployment
+
+      - name: Wait for service stability
+        run: |
+          aws ecs wait services-stable \
+            --cluster attendance-app-staging-cluster \
+            --services attendance-app-staging-service
+
+  rollback-production:
+    name: Roll back production
+    if: inputs.environment == 'prod'
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - name: Configure production OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN_PROD }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Roll back ECS service
+        run: |
+          aws ecs update-service \
+            --cluster attendance-app-prod-cluster \
+            --service attendance-app-prod-service \
+            --task-definition "attendance-app-prod:${{ inputs.task_revision }}" \
+            --force-new-deployment
+
+      - name: Wait for service stability
+        run: |
+          aws ecs wait services-stable \
+            --cluster attendance-app-prod-cluster \
+            --services attendance-app-prod-service
